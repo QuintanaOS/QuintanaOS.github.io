@@ -234,177 +234,252 @@
     });
   });
 
-  /* ---------- Process network behind the hero ---------- */
+  /* ---------- Process network behind the hero and the About header ---------- */
+  // Everything worth adjusting is here.
+  var FIELD = {
+    FPS: 30,                // frame cap
+    MAX_NODES: 90,          // hard cap on dots
+    MIN_GAP: 118,           // closest dot spacing, px
+    DPR: 1.5,               // canvas resolution cap
+    TINT: [149, 155, 168],  // Ink Navy #14213D, 55% tint
+    LEAF: [98, 190, 77],    // Toned Leaf, only near the pointer
+    LINE: 0.12,             // line opacity at rest
+    DOT: 0.22,              // dot opacity at rest
+    LEAF_LINE: 0.18,        // line opacity at the pointer
+    LEAF_DOT: 0.24,         // dot opacity at the pointer
+    RADIUS: 110,            // pointer reach, px
+    PULL: 5,                // furthest a dot moves toward the pointer, px
+    EASE: 0.08,             // share of the remaining distance covered per frame
+    DRIFT: 4,               // drift distance, px
+    DRIFT_SPEED: 0.0001,    // radians per ms, about one cycle a minute
+    CLEAR: 32,              // empty margin around text, px
+    FEATHER: 64,            // soft edge beyond that margin, px
+    LEFT_FADE: 0.85         // extra fade on the left side, screens 900px and up
+  };
+
   function field(canvas) {
     var ctx = canvas.getContext("2d");
     if (!ctx) return;
     var host = canvas.parentNode;
-    var nodes = [], edges = [], pulses = [];
-    var w = 0, h = 0, raf = 0, last = 0, visible = true;
-    var pointer = { x: -999, y: -999, tx: -999, ty: -999 };
-    var REACH = 190;
+    var mask = document.createElement("canvas");
+    var nodes = [], edges = [];
+    var w = 0, h = 0, dpr = 1, raf = 0, last = 0, clock = 0, visible = true;
+    var pointer = null;
+
+    // Static on touch screens and when reduced motion is requested.
+    var live = function () { return finePointer.matches && !reduce.matches; };
 
     function build() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      dpr = Math.min(window.devicePixelRatio || 1, FIELD.DPR);
       w = host.clientWidth;
       h = host.clientHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      canvas.width = mask.width = Math.round(w * dpr);
+      canvas.height = mask.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Seeded, so the layout is the same on every visit and resize.
       var seed = 7;
       var rand = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-      var gap = w < 700 ? 92 : 118;
-      var cols = Math.ceil(w / gap) + 1;
-      var rows = Math.ceil(h / gap) + 1;
-      nodes = []; edges = []; pulses = [];
+      var gap = FIELD.MIN_GAP, cols, rows;
+      for (;;) {
+        cols = Math.ceil(w / gap) + 1;
+        rows = Math.ceil(h / gap) + 1;
+        if (cols * rows <= FIELD.MAX_NODES) break;
+        gap += 4;
+      }
+      nodes = []; edges = [];
       for (var r = 0; r < rows; r++) {
         for (var c = 0; c < cols; c++) {
           var n = {
             bx: c * gap + (rand() - 0.5) * gap * 0.55,
             by: r * gap + (rand() - 0.5) * gap * 0.55,
             phase: rand() * Math.PI * 2,
-            big: rand() > 0.86,
-            x: 0, y: 0, heat: 0
+            size: rand() > 0.86 ? 3 : 1.8,
+            x: 0, y: 0, ox: 0, oy: 0, heat: 0
           };
           nodes.push(n);
           if (c && rand() > 0.45) edges.push({ a: nodes[nodes.length - 2], b: n, across: true });
           if (r && rand() > 0.58) edges.push({ a: nodes[(r - 1) * cols + c], b: n, across: false });
         }
       }
-      var count = w < 700 ? 5 : 11;
-      for (var i = 0; i < count && edges.length; i++) {
-        pulses.push({ edge: edges[Math.floor(rand() * edges.length)], t: rand(), speed: 0.22 + rand() * 0.3 });
-      }
+      buildMask();
     }
 
-    // Right-angled connector, like a process diagram.
-    function route(e) {
-      var a = e.a, b = e.b;
-      if (e.across) { var mx = (a.x + b.x) / 2; return [a.x, a.y, mx, a.y, mx, b.y, b.x, b.y]; }
-      var my = (a.y + b.y) / 2;
-      return [a.x, a.y, a.x, my, b.x, my, b.x, b.y];
-    }
-    function along(p, t) {
-      var lengths = [], total = 0, i;
-      for (i = 0; i < 6; i += 2) {
-        var l = Math.abs(p[i + 2] - p[i]) + Math.abs(p[i + 3] - p[i + 1]);
-        lengths.push(l); total += l;
+    // Built once per layout: what to erase so the network stays off the text.
+    function buildMask() {
+      var m = mask.getContext("2d");
+      m.setTransform(1, 0, 0, 1, 0, 0);
+      m.clearRect(0, 0, mask.width, mask.height);
+      m.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (w >= 900) {
+        var side = m.createLinearGradient(w * 0.2, 0, w * 0.75, 0);
+        side.addColorStop(0, "rgba(0,0,0," + FIELD.LEFT_FADE + ")");
+        side.addColorStop(1, "rgba(0,0,0,0)");
+        m.fillStyle = side;
+        m.fillRect(0, 0, w, h);
       }
-      var d = t * total;
-      for (i = 0; i < 3; i++) {
-        if (d <= lengths[i] || i === 2) {
-          var k = lengths[i] ? d / lengths[i] : 0;
-          return [p[i * 2] + (p[i * 2 + 2] - p[i * 2]) * k, p[i * 2 + 1] + (p[i * 2 + 3] - p[i * 2 + 1]) * k];
+
+      // Draw each box far off canvas and keep only its blurred shadow.
+      var OFF = 10000;
+      var grow = FIELD.CLEAR + FIELD.FEATHER / 2;
+      m.fillStyle = m.shadowColor = "#000";
+      m.shadowBlur = FIELD.FEATHER * dpr;
+      m.shadowOffsetX = OFF * dpr;
+      var origin = canvas.getBoundingClientRect();
+      $$(".eyebrow, h1, p, .btn", host).forEach(function (el) {
+        var boxes;
+        if (el.classList.contains("btn")) {
+          boxes = [el.getBoundingClientRect()];
+        } else {
+          var range = document.createRange();
+          range.selectNodeContents(el);
+          boxes = Array.prototype.slice.call(range.getClientRects());
         }
-        d -= lengths[i];
-      }
+        boxes.forEach(function (b) {
+          m.fillRect(b.left - origin.left - grow - OFF, b.top - origin.top - grow, b.width + grow * 2, b.height + grow * 2);
+        });
+      });
+      m.shadowColor = "transparent";
     }
 
-    function draw(time, dt) {
-      ctx.clearRect(0, 0, w, h);
-      pointer.x += (pointer.tx - pointer.x) * 0.12;
-      pointer.y += (pointer.ty - pointer.y) * 0.12;
+    // Blend from navy tint to leaf as the pointer gets closer.
+    function paint(heat, rest, near) {
+      var c = FIELD.TINT.map(function (v, i) { return Math.round(v + (FIELD.LEAF[i] - v) * heat); });
+      return "rgba(" + c + "," + (rest + (near - rest) * heat).toFixed(3) + ")";
+    }
+    // Right-angled connector, like a process diagram.
+    function trace(e) {
+      var a = e.a, b = e.b;
+      ctx.moveTo(a.x, a.y);
+      if (e.across) {
+        var mx = (a.x + b.x) / 2;
+        ctx.lineTo(mx, a.y);
+        ctx.lineTo(mx, b.y);
+      } else {
+        var my = (a.y + b.y) / 2;
+        ctx.lineTo(a.x, my);
+        ctx.lineTo(b.x, my);
+      }
+      ctx.lineTo(b.x, b.y);
+    }
+    function dot(n) {
+      ctx.moveTo(n.x + n.size, n.y);
+      ctx.arc(n.x, n.y, n.size, 0, 6.2832);
+    }
 
+    function draw() {
       nodes.forEach(function (n) {
-        var x = n.bx + Math.sin(time * 0.00032 + n.phase) * 9;
-        var y = n.by + Math.cos(time * 0.00027 + n.phase) * 9;
-        var dx = pointer.x - x, dy = pointer.y - y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        n.heat = dist < REACH ? 1 - dist / REACH : 0;
-        n.x = x + dx * n.heat * 0.16;
-        n.y = y + dy * n.heat * 0.16;
+        var x = n.bx + Math.sin(clock * FIELD.DRIFT_SPEED + n.phase) * FIELD.DRIFT;
+        var y = n.by + Math.cos(clock * FIELD.DRIFT_SPEED + n.phase) * FIELD.DRIFT;
+        var heat = 0, ox = 0, oy = 0;
+        if (pointer) {
+          var dx = pointer.x - x, dy = pointer.y - y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < FIELD.RADIUS && dist > 0) {
+            heat = 1 - dist / FIELD.RADIUS;
+            var pull = Math.min(FIELD.PULL * heat, dist);
+            ox = (dx / dist) * pull;
+            oy = (dy / dist) * pull;
+          }
+        }
+        n.heat += (heat - n.heat) * FIELD.EASE;
+        n.ox += (ox - n.ox) * FIELD.EASE;
+        n.oy += (oy - n.oy) * FIELD.EASE;
+        n.x = x + n.ox;
+        n.y = y + n.oy;
       });
 
+      ctx.clearRect(0, 0, w, h);
       ctx.lineWidth = 1;
+
+      // Everything at rest goes in one stroke and one fill.
+      var warm = [];
+      ctx.beginPath();
       edges.forEach(function (e) {
         var heat = Math.max(e.a.heat, e.b.heat);
-        var p = route(e);
-        ctx.strokeStyle = heat > 0.04
-          ? "rgba(98,190,77," + (0.16 + heat * 0.6).toFixed(3) + ")"
-          : "rgba(184,193,212,0.2)";
+        if (heat > 0.02) warm.push([e, heat]);
+        else trace(e);
+      });
+      ctx.strokeStyle = paint(0, FIELD.LINE, FIELD.LEAF_LINE);
+      ctx.stroke();
+      warm.forEach(function (pair) {
         ctx.beginPath();
-        ctx.moveTo(p[0], p[1]);
-        ctx.lineTo(p[2], p[3]);
-        ctx.lineTo(p[4], p[5]);
-        ctx.lineTo(p[6], p[7]);
+        trace(pair[0]);
+        ctx.strokeStyle = paint(pair[1], FIELD.LINE, FIELD.LEAF_LINE);
         ctx.stroke();
       });
 
+      ctx.beginPath();
+      nodes.forEach(function (n) { if (n.heat <= 0.02) dot(n); });
+      ctx.fillStyle = paint(0, FIELD.DOT, FIELD.LEAF_DOT);
+      ctx.fill();
       nodes.forEach(function (n) {
-        var s = (n.big ? 9 : 4) + n.heat * 5;
-        ctx.fillStyle = n.heat > 0.04 ? "rgba(98,190,77," + (0.4 + n.heat * 0.6).toFixed(3) + ")" : "rgba(184,193,212,0.34)";
-        if (n.big) {
-          ctx.strokeStyle = ctx.fillStyle;
-          ctx.strokeRect(n.x - s / 2 - 2, n.y - s / 2 - 2, s + 4, s + 4);
-        }
-        ctx.fillRect(n.x - s / 2, n.y - s / 2, s, s);
+        if (n.heat <= 0.02) return;
+        ctx.beginPath();
+        dot(n);
+        ctx.fillStyle = paint(n.heat, FIELD.DOT, FIELD.LEAF_DOT);
+        ctx.fill();
       });
 
-      pulses.forEach(function (pulse) {
-        pulse.t += pulse.speed * dt;
-        if (pulse.t > 1) {
-          pulse.t = 0;
-          var from = pulse.edge.b;
-          var next = edges.filter(function (e) { return e.a === from; });
-          pulse.edge = next.length
-            ? next[Math.floor(Math.random() * next.length)]
-            : edges[Math.floor(Math.random() * edges.length)];
-        }
-        var pt = along(route(pulse.edge), pulse.t);
-        ctx.fillStyle = "rgba(98,190,77,0.22)";
-        ctx.beginPath(); ctx.arc(pt[0], pt[1], 8, 0, 6.2832); ctx.fill();
-        ctx.fillStyle = "#62be4d";
-        ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.6, 0, 6.2832); ctx.fill();
-      });
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.drawImage(mask, 0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
     }
 
     function frame(time) {
       raf = requestAnimationFrame(frame);
-      if (time - last < 32) return; // about 30 fps is plenty for a slow drift
-      var dt = Math.min((time - last) / 1000, 0.05);
+      var elapsed = time - last;
+      if (elapsed < 1000 / FIELD.FPS - 1.5) return;
+      clock += Math.min(elapsed, 100);
       last = time;
-      draw(time, dt);
+      draw();
     }
+    // Runs only while on screen, in a visible tab, and allowed to move.
     function sync() {
-      var run = visible && !document.hidden && !reduce.matches;
+      var run = visible && !document.hidden && live();
       if (run && !raf) raf = requestAnimationFrame(frame);
       if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
     }
+    function still() {
+      pointer = null;
+      nodes.forEach(function (n) { n.heat = n.ox = n.oy = 0; });
+      draw();
+    }
+    function modeChanged() {
+      still();
+      sync();
+    }
 
     build();
-    draw(0, 0);
+    draw();
     canvas.classList.add("is-ready");
 
     host.addEventListener("pointermove", function (e) {
-      if (reduce.matches) return;
+      if (e.pointerType !== "mouse" || !live()) return;
       var r = canvas.getBoundingClientRect();
-      pointer.tx = e.clientX - r.left;
-      pointer.ty = e.clientY - r.top;
-      if (pointer.x < -900) { pointer.x = pointer.tx; pointer.y = pointer.ty; }
+      pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
     });
-    var release = function () { pointer.tx = pointer.ty = pointer.x = pointer.y = -999; };
-    host.addEventListener("pointerleave", release);
-    host.addEventListener("pointercancel", release);
-    host.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") release(); });
+    host.addEventListener("pointerleave", function () { pointer = null; });
 
     var resizeTimer = 0;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         // Mobile browser bars resize the viewport on scroll; ignore small changes.
-        if (host.clientWidth === w && Math.abs(host.clientHeight - h) < 120) return;
-        build();
-        draw(last, 0);
+        if (host.clientWidth === w && Math.abs(host.clientHeight - h) < 120) buildMask();
+        else build();
+        draw();
       }, 150);
     });
+    if (document.fonts) document.fonts.ready.then(function () { buildMask(); draw(); });
     if (observe) {
       new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; sync(); }).observe(canvas);
     }
     document.addEventListener("visibilitychange", sync);
-    reduce.addEventListener("change", sync);
+    reduce.addEventListener("change", modeChanged);
+    finePointer.addEventListener("change", modeChanged);
     sync();
   }
 
