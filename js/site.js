@@ -242,19 +242,25 @@
     MIN_GAP: 118,           // closest dot spacing, px
     DPR: 1.5,               // canvas resolution cap
     TINT: [149, 155, 168],  // Ink Navy #14213D, 55% tint
-    LEAF: [98, 190, 77],    // Toned Leaf, only near the pointer
-    LINE: 0.12,             // line opacity at rest
+    LEAF: [98, 190, 77],    // Toned Leaf #62BE4D
+    LINE: 0.16,             // line opacity at rest
     DOT: 0.22,              // dot opacity at rest
-    LEAF_LINE: 0.18,        // line opacity at the pointer
+    LEAF_LINE: 0.30,        // line opacity at the pointer
     LEAF_DOT: 0.24,         // dot opacity at the pointer
-    RADIUS: 110,            // pointer reach, px
+    RADIUS: 150,            // pointer reach, px
     PULL: 5,                // furthest a dot moves toward the pointer, px
     EASE: 0.08,             // share of the remaining distance covered per frame
     DRIFT: 4,               // drift distance, px
     DRIFT_SPEED: 0.0001,    // radians per ms, about one cycle a minute
     CLEAR: 32,              // empty margin around text, px
     FEATHER: 64,            // soft edge beyond that margin, px
-    LEFT_FADE: 0.85         // extra fade on the left side, screens 900px and up
+    LEFT_FADE: 0.85,        // extra fade on the left side, screens 900px and up
+    PULSE_COUNT: 4,         // most travelling dots at once
+    PULSE_SECONDS: 5,       // time to cross one line
+    PULSE_OPACITY: 0.35,    // peak opacity
+    PULSE_SIZE: 2.5,        // radius, px
+    PULSE_LINES: 4,         // most lines one dot travels before it is gone
+    PULSE_FADE: 0.6         // fade in and out, as a share of one line
   };
 
   function field(canvas) {
@@ -263,6 +269,7 @@
     var host = canvas.parentNode;
     var mask = document.createElement("canvas");
     var nodes = [], edges = [];
+    var keepout = [], starts = [], pulses = [];
     var w = 0, h = 0, dpr = 1, raf = 0, last = 0, clock = 0, visible = true;
     var pointer = null;
 
@@ -328,6 +335,8 @@
       m.shadowBlur = FIELD.FEATHER * dpr;
       m.shadowOffsetX = OFF * dpr;
       var origin = canvas.getBoundingClientRect();
+      var reach = FIELD.CLEAR + FIELD.FEATHER;
+      keepout = [];
       $$(".eyebrow, h1, p, .btn", host).forEach(function (el) {
         var boxes;
         if (el.classList.contains("btn")) {
@@ -338,10 +347,92 @@
           boxes = Array.prototype.slice.call(range.getClientRects());
         }
         boxes.forEach(function (b) {
+          keepout.push({
+            left: b.left - origin.left - reach, right: b.right - origin.left + reach,
+            top: b.top - origin.top - reach, bottom: b.bottom - origin.top + reach
+          });
           m.fillRect(b.left - origin.left - grow - OFF, b.top - origin.top - grow, b.width + grow * 2, b.height + grow * 2);
         });
       });
       m.shadowColor = "transparent";
+      plotRoutes();
+    }
+
+    // Distance from a point to the nearest text zone (0 inside one).
+    function room(x, y) {
+      return keepout.reduce(function (best, k) {
+        var dx = Math.max(k.left - x, 0, x - k.right);
+        var dy = Math.max(k.top - y, 0, y - k.bottom);
+        return Math.min(best, Math.sqrt(dx * dx + dy * dy));
+      }, Infinity);
+    }
+    // Furthest a line can shift from drift and pointer pull, plus the dot itself.
+    var SAFE = FIELD.DRIFT + FIELD.PULL + FIELD.PULSE_SIZE;
+    var depth = function (n) { return Math.min(n.bx, w - n.bx, n.by, h - n.by); };
+
+    // Travelling dots only use lines that stay wholly outside the text zones.
+    function plotRoutes() {
+      nodes.forEach(function (n) { n.links = []; });
+      edges.forEach(function (e) {
+        var p = corners(e.a.bx, e.a.by, e.b.bx, e.b.by, e.across);
+        for (var i = 0; i <= 30; i++) {
+          var q = along(p, i / 30);
+          if (room(q[0], q[1]) <= SAFE) return;
+        }
+        e.a.links.push({ edge: e, to: e.b });
+        e.b.links.push({ edge: e, to: e.a });
+      });
+      // They enter from the outer ring of the canvas.
+      starts = nodes.filter(function (n) { return n.links.length && depth(n) < FIELD.MIN_GAP; });
+      resetPulses();
+    }
+    function resetPulses() {
+      pulses = [];
+      for (var i = 0; i < FIELD.PULSE_COUNT; i++) pulses.push({ path: null, t: 0, wait: i * 1.5 });
+    }
+    function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+    // A short walk from the edge, heading inward where it can.
+    function newPath() {
+      if (!starts.length) return null;
+      var node = pick(starts), seen = [node], path = [];
+      var deeper = function (l) { return depth(l.to) > depth(node); };
+      var fresh = function (l) { return seen.indexOf(l.to) === -1; };
+      while (path.length < FIELD.PULSE_LINES) {
+        var options = node.links.filter(fresh);
+        if (!options.length) break;
+        var link = pick(options.filter(deeper).length ? options.filter(deeper) : options);
+        path.push(link);
+        node = link.to;
+        seen.push(node);
+      }
+      return path;
+    }
+
+    function drawPulses(dt) {
+      pulses.forEach(function (p) {
+        if (!p.path) {
+          p.wait -= dt;
+          if (p.wait > 0) return;
+          p.path = newPath();
+          p.t = 0;
+          if (!p.path) { p.wait = 2; return; }
+        }
+        p.t += dt / FIELD.PULSE_SECONDS;
+        var length = p.path.length;
+        if (p.t >= length) { p.path = null; p.wait = 1 + Math.random() * 3; return; }
+
+        var link = p.path[Math.floor(p.t)];
+        var e = link.edge;
+        var share = p.t % 1;
+        var q = along(corners(e.a.x, e.a.y, e.b.x, e.b.y, e.across), link.to === e.b ? share : 1 - share);
+        var alpha = FIELD.PULSE_OPACITY *
+          Math.min(1, p.t / FIELD.PULSE_FADE, (length - p.t) / FIELD.PULSE_FADE) *
+          Math.min(1, room(q[0], q[1]) / SAFE);
+        ctx.beginPath();
+        ctx.arc(q[0], q[1], FIELD.PULSE_SIZE, 0, 6.2832);
+        ctx.fillStyle = "rgba(" + FIELD.LEAF + "," + alpha.toFixed(3) + ")";
+        ctx.fill();
+      });
     }
 
     // Blend from navy tint to leaf as the pointer gets closer.
@@ -350,26 +441,33 @@
       return "rgba(" + c + "," + (rest + (near - rest) * heat).toFixed(3) + ")";
     }
     // Right-angled connector, like a process diagram.
+    function corners(x1, y1, x2, y2, across) {
+      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      return across ? [x1, y1, mx, y1, mx, y2, x2, y2] : [x1, y1, x1, my, x2, my, x2, y2];
+    }
+    // The point a given share of the way along a connector.
+    function along(p, share) {
+      var lengths = [0, 2, 4].map(function (i) { return Math.abs(p[i + 2] - p[i]) + Math.abs(p[i + 3] - p[i + 1]); });
+      var d = share * (lengths[0] + lengths[1] + lengths[2]);
+      var s = 0;
+      while (s < 2 && d > lengths[s]) d -= lengths[s++];
+      var k = lengths[s] ? d / lengths[s] : 0;
+      var i = s * 2;
+      return [p[i] + (p[i + 2] - p[i]) * k, p[i + 1] + (p[i + 3] - p[i + 1]) * k];
+    }
     function trace(e) {
-      var a = e.a, b = e.b;
-      ctx.moveTo(a.x, a.y);
-      if (e.across) {
-        var mx = (a.x + b.x) / 2;
-        ctx.lineTo(mx, a.y);
-        ctx.lineTo(mx, b.y);
-      } else {
-        var my = (a.y + b.y) / 2;
-        ctx.lineTo(a.x, my);
-        ctx.lineTo(b.x, my);
-      }
-      ctx.lineTo(b.x, b.y);
+      var p = corners(e.a.x, e.a.y, e.b.x, e.b.y, e.across);
+      ctx.moveTo(p[0], p[1]);
+      ctx.lineTo(p[2], p[3]);
+      ctx.lineTo(p[4], p[5]);
+      ctx.lineTo(p[6], p[7]);
     }
     function dot(n) {
       ctx.moveTo(n.x + n.size, n.y);
       ctx.arc(n.x, n.y, n.size, 0, 6.2832);
     }
 
-    function draw() {
+    function draw(dt) {
       nodes.forEach(function (n) {
         var x = n.bx + Math.sin(clock * FIELD.DRIFT_SPEED + n.phase) * FIELD.DRIFT;
         var y = n.by + Math.cos(clock * FIELD.DRIFT_SPEED + n.phase) * FIELD.DRIFT;
@@ -423,6 +521,9 @@
         ctx.fill();
       });
 
+      // No travelling dots in the static version.
+      if (live()) drawPulses(dt || 0);
+
       ctx.globalCompositeOperation = "destination-out";
       ctx.drawImage(mask, 0, 0, w, h);
       ctx.globalCompositeOperation = "source-over";
@@ -432,9 +533,10 @@
       raf = requestAnimationFrame(frame);
       var elapsed = time - last;
       if (elapsed < 1000 / FIELD.FPS - 1.5) return;
-      clock += Math.min(elapsed, 100);
+      var step = Math.min(elapsed, 100);
+      clock += step;
       last = time;
-      draw();
+      draw(step / 1000);
     }
     // Runs only while on screen, in a visible tab, and allowed to move.
     function sync() {
@@ -445,6 +547,7 @@
     function still() {
       pointer = null;
       nodes.forEach(function (n) { n.heat = n.ox = n.oy = 0; });
+      resetPulses();
       draw();
     }
     function modeChanged() {
