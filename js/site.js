@@ -218,15 +218,13 @@
     s.addEventListener("click", pick);
   });
 
-  /* ---------- Card tilt and highlight ---------- */
+  /* ---------- Card tilt ---------- */
   $$("[data-tilt]").forEach(function (card) {
     card.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse" || reduce.matches) return;
       var r = card.parentNode.getBoundingClientRect();
       var x = e.clientX - r.left;
       var y = e.clientY - r.top;
-      card.style.setProperty("--mx", x.toFixed(0) + "px");
-      card.style.setProperty("--my", y.toFixed(0) + "px");
       card.style.setProperty("--ry", ((x / r.width - 0.5) * 7).toFixed(2) + "deg");
       card.style.setProperty("--rx", ((0.5 - y / r.height) * 7).toFixed(2) + "deg");
     });
