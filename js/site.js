@@ -243,11 +243,11 @@
     DPR: 1.5,               // canvas resolution cap
     TINT: [149, 155, 168],  // Ink Navy #14213D, 55% tint
     LEAF: [98, 190, 77],    // Toned Leaf #62BE4D
-    LINE: 0.16,             // line opacity at rest
+    LINE: 0.22,             // line opacity at rest
     DOT: 0.22,              // dot opacity at rest
-    LEAF_LINE: 0.30,        // line opacity at the pointer
-    LEAF_DOT: 0.24,         // dot opacity at the pointer
-    RADIUS: 150,            // pointer reach, px
+    LEAF_LINE: 0.38,        // line opacity at the pointer
+    LEAF_DOT: 0.35,         // dot opacity at the pointer
+    RADIUS: 170,            // pointer reach, px
     PULL: 5,                // furthest a dot moves toward the pointer, px
     EASE: 0.08,             // share of the remaining distance covered per frame
     DRIFT: 4,               // drift distance, px
@@ -255,12 +255,15 @@
     CLEAR: 32,              // empty margin around text, px
     FEATHER: 64,            // soft edge beyond that margin, px
     LEFT_FADE: 0.85,        // extra fade on the left side, screens 900px and up
-    PULSE_COUNT: 4,         // most travelling dots at once
-    PULSE_SECONDS: 5,       // time to cross one line
-    PULSE_OPACITY: 0.35,    // peak opacity
+    PULSE_COUNT: 8,         // most travelling dots at once
+    PULSE_SECONDS: 3.6,     // time to cross one line
+    PULSE_OPACITY: 0.45,    // peak opacity
     PULSE_SIZE: 2.5,        // radius, px
     PULSE_LINES: 4,         // most lines one dot travels before it is gone
-    PULSE_FADE: 0.6         // fade in and out, as a share of one line
+    PULSE_FADE: 0.6,        // fade in and out, as a share of one line
+    FLASH_SECONDS: 0.5,     // how long a passed node stays lit
+    FLASH_OPACITY: 0.45,    // peak opacity of a lit node
+    FLASH_GROW: 0.6         // extra radius while lit, px
   };
 
   function field(canvas) {
@@ -388,7 +391,8 @@
     }
     function resetPulses() {
       pulses = [];
-      for (var i = 0; i < FIELD.PULSE_COUNT; i++) pulses.push({ path: null, t: 0, wait: i * 1.5 });
+      for (var i = 0; i < FIELD.PULSE_COUNT; i++) pulses.push({ path: null, t: 0, lit: -1, wait: i * 0.75 });
+      nodes.forEach(function (n) { n.flash = 0; });
     }
     function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
     // A short walk from the edge, heading inward where it can.
@@ -415,6 +419,7 @@
           if (p.wait > 0) return;
           p.path = newPath();
           p.t = 0;
+          p.lit = -1;
           if (!p.path) { p.wait = 2; return; }
         }
         p.t += dt / FIELD.PULSE_SECONDS;
@@ -425,13 +430,32 @@
         var e = link.edge;
         var share = p.t % 1;
         var q = along(corners(e.a.x, e.a.y, e.b.x, e.b.y, e.across), link.to === e.b ? share : 1 - share);
-        var alpha = FIELD.PULSE_OPACITY *
-          Math.min(1, p.t / FIELD.PULSE_FADE, (length - p.t) / FIELD.PULSE_FADE) *
-          Math.min(1, room(q[0], q[1]) / SAFE);
+        var strength = Math.min(1, p.t / FIELD.PULSE_FADE, (length - p.t) / FIELD.PULSE_FADE);
+        var alpha = FIELD.PULSE_OPACITY * strength * Math.min(1, room(q[0], q[1]) / SAFE);
+
+        // Entering a new line means a node has just been passed: light it.
+        var index = Math.floor(p.t);
+        if (index !== p.lit) {
+          p.lit = index;
+          var passed = link.to === e.b ? e.a : e.b;
+          passed.flash = 1;
+          passed.level = strength;
+        }
         ctx.beginPath();
         ctx.arc(q[0], q[1], FIELD.PULSE_SIZE, 0, 6.2832);
         ctx.fillStyle = "rgba(" + FIELD.LEAF + "," + alpha.toFixed(3) + ")";
         ctx.fill();
+      });
+
+      // Lit nodes fade back to normal.
+      nodes.forEach(function (n) {
+        if (!(n.flash > 0)) return;
+        var alpha = FIELD.FLASH_OPACITY * n.level * n.flash * Math.min(1, room(n.x, n.y) / SAFE);
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.size + FIELD.FLASH_GROW, 0, 6.2832);
+        ctx.fillStyle = "rgba(" + FIELD.LEAF + "," + alpha.toFixed(3) + ")";
+        ctx.fill();
+        n.flash -= dt / FIELD.FLASH_SECONDS;
       });
     }
 
@@ -577,6 +601,13 @@
       }, 150);
     });
     if (document.fonts) document.fonts.ready.then(function () { buildMask(); draw(); });
+
+    // The text slides into place on load; measure the zones again once it has landed.
+    var settleTimer = 0;
+    host.addEventListener("animationend", function () {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(function () { buildMask(); draw(); }, 100);
+    });
     if (observe) {
       new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; sync(); }).observe(canvas);
     }
