@@ -5,20 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quintana Operational Solutions LLC — Custom Software for Industrial Operations</title>
   <meta name="description" content="Custom software development, automation, and reporting systems built for industrial and operational businesses. Based in New Orleans, Louisiana.">
+  <link rel="canonical" href="https://quintanaos.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://quintanaos.com/">
+  <meta property="og:title" content="Quintana Operational Solutions LLC — Custom Software for Industrial Operations">
+  <meta property="og:description" content="Custom software development, automation, and reporting systems built for industrial and operational businesses. Based in New Orleans, Louisiana.">
+  <meta property="og:image" content="https://quintanaos.com/assets/logo/qos-social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#002e5a">
+  <meta name="theme-color" content="#14213D">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&amp;family=IBM+Plex+Mono:wght@500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/pages.css">
+  <link rel="preload" href="assets/fonts/manrope-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script>(function (d) { d.classList.add("js"); window.qosFallback = setTimeout(function () { d.classList.remove("js"); }, 4000); })(document.documentElement);</script>
+  <script src="js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 
   <!-- Structured data: Organization + Person (founder). Add "sameAs" URLs
        to the Organization object below once social profiles exist. -->
@@ -31,7 +34,7 @@
         "@id": "https://www.quintanaos.com/#organization",
         "name": "Quintana Operational Solutions LLC",
         "url": "https://www.quintanaos.com/",
-        "logo": "https://www.quintanaos.com/assets/logo/quintana-logo-navy.png",
+        "logo": "https://www.quintanaos.com/assets/logo/qos-lockup-light-bg.svg",
         "description": "Custom software development and IT consulting for industrial and operational businesses.",
         "address": {
           "@type": "PostalAddress",
@@ -64,251 +67,273 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="container">
+    <div class="progress" aria-hidden="true"></div>
+    <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="Quintana Operational Solutions — home">
-        <img class="brand__logo" src="assets/logo/quintana-logo-navy.png" alt="Quintana Operational Solutions" width="591" height="160">
+        <img src="assets/logo/qos-lockup-dark-bg-animated.svg" alt="Quintana Operational Solutions" width="230" height="52">
       </a>
 
-      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
-        <span></span><span></span><span></span>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span>
       </button>
 
       <nav class="nav" id="primary-nav" aria-label="Primary">
-        <ul class="nav__links">
+        <ul>
           <li><a href="#services">Services</a></li>
           <li><a href="#why-us">Why Us</a></li>
           <li><a href="#approach">Approach</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
-        <div class="nav__cta">
-          <a class="btn btn--primary btn--sm" href="#contact">Start a project</a>
+        <div>
+          <a class="btn btn--leaf btn--sm" href="#contact">Start a project</a>
         </div>
       </nav>
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
 
-    <!-- ============ HERO ============ -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero__content">
-          <p class="eyebrow hero__eyebrow">Custom Software &amp; AI Automation</p>
-          <h1>Custom Software and AI Automation Tailored for your Company</h1>
-          <p class="hero__lead">
-            Quintana Operational Solutions LLC designs and builds the software and AI automation your operations depend on.
-            Companies don't operate the same way, so we build tailored solutions for your operations and workflows.
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#contact">Start a conversation</a>
-            <a class="btn btn--ghost" href="#why-us">Why we're different</a>
+    <section class="hero on-dark" id="hero" data-label="hero-label">
+      <canvas class="field" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <p class="eyebrow rise-in" id="hero-label">Custom Software &amp; AI Automation</p>
+        <h1 class="split"><span class="w" style="--i:0">Custom</span> <span class="w" style="--i:1">Software</span> <span class="w" style="--i:2">and</span> <span class="w" style="--i:3">AI</span> <span class="w" style="--i:4">Automation</span> <span class="w" style="--i:5">Tailored</span> <span class="w" style="--i:6">for</span> <span class="w" style="--i:7">your</span> <span class="w" style="--i:8">Company</span></h1>
+        <p class="hero__lead rise-in" style="--delay:.45s">
+          Quintana Operational Solutions LLC designs and builds the software and AI automation your operations depend on.
+          Companies don't operate the same way, so we build tailored solutions for your operations and workflows.
+        </p>
+        <div class="hero__actions rise-in" style="--delay:.6s">
+          <a class="btn btn--leaf" href="#contact">
+            Start a conversation
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn--line-light" href="#why-us">Why we're different</a>
+        </div>
+      </div>
+      <span class="cue" aria-hidden="true"></span>
+    </section>
+
+    <section class="section section--paper section--under sheet" id="services" data-label="services-label">
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <p class="eyebrow" id="services-label">What We Do</p>
+          <h2><span class="nw">Design  -</span>  <span class="nw">Create  -</span>  <span class="nw">Implement</span></h2>
+        </div>
+
+        <div class="cards">
+          <div class="cards__item" data-reveal>
+            <article class="card" data-tilt>
+              <span class="card__glow" aria-hidden="true"></span>
+              <svg width="56" height="56" class="card__icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="8" width="48" height="40" rx="6"/>
+                <path d="M4 19h48"/>
+                <path class="accent" stroke="currentColor" d="M21 27l-7 6.5 7 6.5M35 27l7 6.5-7 6.5M31 25l-6 17"/>
+              </svg>
+              <h3 id="service-software">Custom Software Development</h3>
+              <p>Software engineered around how your operations run — not an off-the-shelf template</p>
+              <a class="more" href="#contact" aria-describedby="service-software">
+                Learn more
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </article>
+          </div>
+
+          <div class="cards__item" data-reveal style="--d:.12s">
+            <article class="card" data-tilt>
+              <span class="card__glow" aria-hidden="true"></span>
+              <svg width="56" height="56" class="card__icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 24a20 20 0 0 1 35-8M47 32a20 20 0 0 1-35 8"/>
+                <path d="M45 7v10H35M11 49V39h10"/>
+                <path class="accent" d="M30 17l-9 13h7l-2 9 9-13h-7z"/>
+              </svg>
+              <h3 id="service-automation">AI Automation</h3>
+              <p>AI automation applied where it saves real time — reducing manual work without adding complexity</p>
+              <a class="more" href="#contact" aria-describedby="service-automation">
+                Learn more
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </article>
+          </div>
+
+          <div class="cards__item" data-reveal style="--d:.24s">
+            <article class="card" data-tilt>
+              <span class="card__glow" aria-hidden="true"></span>
+              <svg width="56" height="56" class="card__icon" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="6" width="14" height="12" rx="3"/>
+                <rect x="38" y="6" width="14" height="12" rx="3"/>
+                <rect x="4" y="38" width="14" height="12" rx="3"/>
+                <path d="M18 12h20M11 18v20"/>
+                <g class="accent"><circle cx="34" cy="34" r="11"/><path d="M42 42l9 9"/></g>
+              </svg>
+              <h3 id="service-consulting">Systems &amp; Process Consulting</h3>
+              <p>An outside, technical read on how your systems and processes run today — and a clear plan on how to improve with AI</p>
+              <a class="more" href="#contact" aria-describedby="service-consulting">
+                Learn more
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </article>
           </div>
         </div>
-
-        <svg class="hero__diagram" viewBox="0 0 400 400" fill="none" aria-hidden="true">
-          <path d="M48,76 L48,120 L138,120 L138,150" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-          <path d="M228,76 L228,120 L138,120" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-          <path d="M228,76 L228,120 L308,120 L308,150" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-          <path d="M138,206 L138,260 L194,260 L194,302" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-          <path d="M308,206 L308,260 L194,260" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
-
-          <circle cx="138" cy="120" r="3" fill="currentColor" opacity="0.7"/>
-          <circle cx="194" cy="260" r="3" fill="currentColor" opacity="0.7"/>
-
-          <rect x="20" y="20" width="56" height="56" rx="4" fill="var(--paper-000)" stroke="currentColor" stroke-width="1.5"/>
-          <rect x="41" y="41" width="14" height="14" stroke="currentColor" stroke-width="1.3"/>
-
-          <rect x="200" y="20" width="56" height="56" rx="4" fill="var(--paper-000)" stroke="currentColor" stroke-width="1.5"/>
-          <circle cx="228" cy="48" r="7" stroke="currentColor" stroke-width="1.3"/>
-          <circle cx="228" cy="48" r="1.4" fill="currentColor"/>
-
-          <rect x="110" y="150" width="56" height="56" rx="4" fill="var(--paper-000)" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M138,171 L145,185 L131,185 Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-
-          <rect x="280" y="150" width="56" height="56" rx="4" fill="var(--paper-000)" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M301,173 L315,173 M301,178 L315,178 M301,183 L309,183" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-
-          <circle cx="194" cy="320" r="18" stroke="var(--color-accent)" opacity="0.25"/>
-          <circle cx="194" cy="320" r="9" fill="var(--color-accent)"/>
-        </svg>
       </div>
     </section>
 
-    <!-- ============ SERVICES ============ -->
-    <section class="section" id="services">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">What We Do</p>
-          <h2>Design  -  Create  -  Implement</h2>
-        </div>
-
-        <div class="grid grid--3">
-          <article class="card service-card">
-            <div class="service-card__icon">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 6l-4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <h3>Custom Software Development</h3>
-            <p>Software engineered around how your operations run — not an off-the-shelf template</p>
-            <a class="link-arrow" href="#contact">
-              Learn more
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </article>
-
-          <article class="card service-card">
-            <div class="service-card__icon">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/>
-                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <h3>AI Automation</h3>
-            <p>AI automation applied where it saves real time — reducing manual work without adding complexity</p>
-            <a class="link-arrow" href="#contact">
-              Learn more
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </article>
-
-          <article class="card service-card">
-            <div class="service-card__icon">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M4 19V9M12 19V5M20 19v-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M2 19h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <h3>Systems &amp; Process Consulting</h3>
-            <p>An outside, technical read on how your systems and processes run today — and a clear plan on how to improve with AI</p>
-            <a class="link-arrow" href="#contact">
-              Learn more
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ WHY US / HOW WE THINK ============ -->
-    <section class="section section--alt" id="why-us">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">How We Think</p>
+    <section class="section section--ink sheet on-dark" id="why-us" data-label="why-label">
+      <div class="wrap think">
+        <div class="head" data-reveal>
+          <p class="eyebrow" id="why-label">How We Think</p>
           <h2>Software should fit your operation — not the other way around</h2>
         </div>
 
-        <div class="values-grid">
-          <div class="value-item">
-            <h3>We don't sell generic software</h3>
-            <p>Most software is built for the masses because that's what scales, but no two companies run the same way, and that gap is exactly where off-the-shelf tools fall short.</p>
+        <div>
+          <div class="statement" data-reveal>
+            <svg width="88" height="88" class="glyph glyph--fit" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <g class="same"><rect x="14" y="14" width="16" height="16" rx="3"/><rect x="40" y="14" width="16" height="16" rx="3"/><rect x="66" y="14" width="16" height="16" rx="3"/><rect x="14" y="40" width="16" height="16" rx="3"/></g>
+              <g class="same"><rect x="66" y="40" width="16" height="16" rx="3"/><rect x="14" y="66" width="16" height="16" rx="3"/><rect x="40" y="66" width="16" height="16" rx="3"/><rect x="66" y="66" width="16" height="16" rx="3"/></g>
+              <rect class="odd" x="40" y="40" width="16" height="16" rx="3"/>
+            </svg>
+            <div>
+              <h3>We don't sell generic software</h3>
+              <p>Most software is built for the masses because that's what scales, but no two companies run the same way, and that gap is exactly where off-the-shelf tools fall short.</p>
+            </div>
           </div>
-          <div class="value-item">
-            <h3>We bridge the gaps, not rebuild everything</h3>
-            <p>We work in partnership with the tools you already run, connecting them into one seamless, unified workflow instead of asking you to replace what already works.</p>
+
+          <div class="statement" data-reveal>
+            <svg width="88" height="88" class="glyph glyph--bridge" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <rect x="6" y="34" width="24" height="28" rx="5"/>
+              <rect x="66" y="34" width="24" height="28" rx="5"/>
+              <path d="M6 18h24M66 78h24"/>
+              <path stroke-dasharray="2 8" opacity=".55" d="M35 48h26"/>
+              <path class="accent span" stroke-width="5" d="M30 48h36"/>
+            </svg>
+            <div>
+              <h3>We bridge the gaps, not rebuild everything</h3>
+              <p>We work in partnership with the tools you already run, connecting them into one seamless, unified workflow instead of asking you to replace what already works.</p>
+            </div>
           </div>
-          <div class="value-item">
-            <h3>Efficiency isn't optional</h3>
-            <p>If a task can be done faster without cutting corners, we build the tool that does it — effectivley, and on your terms</p>
+
+          <div class="statement" data-reveal>
+            <svg width="88" height="88" class="glyph glyph--speed" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="trail" d="M14 30h30M8 48h34M14 66h30"/>
+              <path class="accent go" stroke-width="5" d="M54 28l24 20-24 20"/>
+            </svg>
+            <div>
+              <h3>Efficiency isn't optional</h3>
+              <p>If a task can be done faster without cutting corners, we build the tool that does it — effectively, and on your terms</p>
+            </div>
           </div>
-          <div class="value-item">
-            <h3>We build to satisfy your needs, not ours</h3>
-            <p>We're not here to sell another generalized operational tool. We start by understanding what you actually need, then build to satisfy that. AI is one of the ways we get there — not the whole point.</p>
+
+          <div class="statement" data-reveal>
+            <svg width="88" height="88" class="glyph glyph--aim" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <circle class="r1" cx="48" cy="48" r="38"/>
+              <circle class="r2" cx="48" cy="48" r="23"/>
+              <circle class="accent dot" cx="48" cy="48" r="9" fill="currentColor" stroke="none"/>
+            </svg>
+            <div>
+              <h3>We build to satisfy your needs, not ours</h3>
+              <p>We're not here to sell another generalized operational tool. We start by understanding what you actually need, then build to satisfy that. AI is one of the ways we get there — not the whole point.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ APPROACH ============ -->
-    <section class="section" id="approach">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">How We Work</p>
-          <h2>Structured and Efficient Approach</h2>
-        </div>
+    <section class="section--paper approach" id="approach" data-label="approach-label">
+      <div class="journey">
+        <div class="journey__pin">
+          <div class="wrap">
+            <div class="head" data-reveal>
+              <p class="eyebrow" id="approach-label">How We Work</p>
+              <h2>Structured and Efficient Approach</h2>
+            </div>
 
-        <div class="steps">
-          <div class="step">
-            <span class="step__number">01</span>
-            <h3>Design</h3>
-            <p>We study how your operations run, then design a solution around your workflows.</p>
-          </div>
-          <div class="step">
-            <span class="step__number">02</span>
-            <h3>Create</h3>
-            <p>We build the software, integrations, and automation the plan calls for, tested against how your team works.</p>
-          </div>
-          <div class="step">
-            <span class="step__number">03</span>
-            <h3>Implement</h3>
-            <p>We deploy into your existing systems and train your team, so the new tools fit the way people already work.</p>
-          </div>
-          <div class="step">
-            <span class="step__number">04</span>
-            <h3>Support</h3>
-            <p>We assist with monitoring, fixing, and improving the system as your operations evolve.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ ABOUT TEASER ============ -->
-    <section class="section section--alt" id="about">
-      <div class="container">
-        <div class="about-teaser">
-          <div class="about-teaser__portrait">
-            <img src="assets/photos/nicholas-quintana.jpg" alt="Nicholas Quintana, Founder of Quintana Operational Solutions">
-          </div>
-          <div class="about-teaser__content">
-            <p class="eyebrow">About Us</p>
-            <h2>Tools Built from Experince and Understanding of the People and Operations at Each Level</h2>
-            <p>Quintana Operational Solutions was founded by Nicholas Quintana, who worked his way through the rotating equipment industry — from the shop floor to engineering to applying AI on real operations — before starting the company in 2026. That hands-on background shapes every project taken on.</p>
-            <a class="link-arrow" href="about.html">
-              More about our story
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
+            <div class="track">
+              <span class="track__line" aria-hidden="true"><i></i></span>
+              <div class="steps">
+                <div class="step">
+                  <span class="step__number">01</span>
+                  <h3>Design</h3>
+                  <p>We study how your operations run, then design a solution around your workflows.</p>
+                </div>
+                <div class="step">
+                  <span class="step__number">02</span>
+                  <h3>Create</h3>
+                  <p>We build the software, integrations, and automation the plan calls for, tested against how your team works.</p>
+                </div>
+                <div class="step">
+                  <span class="step__number">03</span>
+                  <h3>Implement</h3>
+                  <p>We deploy into your existing systems and train your team, so the new tools fit the way people already work.</p>
+                </div>
+                <div class="step">
+                  <span class="step__number">04</span>
+                  <h3>Support</h3>
+                  <p>We assist with monitoring, fixing, and improving the system as your operations evolve.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ CONTACT ============ -->
-    <section class="section section--dark" id="contact">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow eyebrow--on-dark">Get In Touch</p>
+    <section class="section section--deep section--under sheet" id="about" data-label="about-label">
+      <div class="wrap teaser">
+        <div class="portrait-frame">
+          <div class="portrait">
+            <picture>
+              <source type="image/webp" srcset="assets/photos/nicholas-quintana-480.webp 480w, assets/photos/nicholas-quintana-840.webp 840w" sizes="(max-width: 480px) 88vw, 420px">
+              <img src="assets/photos/nicholas-quintana.jpg" alt="Nicholas Quintana, Founder of Quintana Operational Solutions" width="420" height="525" loading="lazy" decoding="async">
+            </picture>
+          </div>
+        </div>
+        <div data-reveal>
+          <p class="eyebrow" id="about-label">About Us</p>
+          <h2>Tools Built from Experience and Understanding of the People and Operations at Each Level</h2>
+          <p class="copy">Quintana Operational Solutions was founded by Nicholas Quintana, who worked his way through the rotating equipment industry — from the shop floor to engineering to applying AI on real operations — before starting the company in 2026. That hands-on background shapes every project taken on.</p>
+          <a class="btn btn--ink" href="about.html">
+            More about our story
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact sheet on-dark" id="contact" data-label="contact-label">
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <p class="eyebrow" id="contact-label">Get In Touch</p>
           <h2>Let's Discuss Your Needs</h2>
           <p>Send a message to find out more about what we can do for you.</p>
         </div>
 
-        <div class="stat-strip stat-strip--on-dark stat-strip--2">
-          <div class="stat">
-            <span class="stat__label">Email</span>
-            <a class="stat__value stat__value--text" href="mailto:info@quintanaos.com">info@quintanaos.com</a>
-          </div>
-          <div class="stat">
-            <span class="stat__label">Location</span>
-            <span class="stat__value stat__value--text">New Orleans, LA</span>
-          </div>
+        <div data-reveal style="--d:.12s">
+          <span class="reach-label">Email</span>
+          <span class="magnet">
+            <a class="mailto" href="mailto:info@quintanaos.com">info@quintanaos.com</a>
+          </span>
+        </div>
+        <div class="place" data-reveal style="--d:.2s">
+          <span class="reach-label">Location</span>
+          <span class="value">New Orleans, LA</span>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
+  <footer class="site-footer on-dark">
+    <div class="wrap">
       <div class="footer-top">
         <div>
-          <a class="footer-brand" href="index.html" aria-label="Quintana Operational Solutions — home">
-            <img class="footer-brand__logo" src="assets/logo/quintana-logo-white.png" alt="Quintana Operational Solutions" width="591" height="160">
+          <a class="brand" href="index.html" aria-label="Quintana Operational Solutions — home">
+            <img src="assets/logo/qos-lockup-dark-bg.svg" alt="Quintana Operational Solutions" width="292" height="66" loading="lazy">
           </a>
         </div>
 
         <div class="footer-links">
           <div>
-            <h4>Site</h4>
+            <h2>Site</h2>
             <ul>
               <li><a href="#services">Services</a></li>
               <li><a href="#why-us">Why Us</a></li>
@@ -318,7 +343,7 @@
             </ul>
           </div>
           <div>
-            <h4>Connect</h4>
+            <h2>Connect</h2>
             <ul>
               <li><a href="mailto:info@quintanaos.com">Email</a></li>
             </ul>
@@ -327,11 +352,9 @@
       </div>
 
       <div class="footer-bottom">
-        <span>Quintana Operational Solutions - est. 2026</span>
+        <p>Quintana Operational Solutions - est. 2026</p>
       </div>
     </div>
   </footer>
-
-  <script src="js/main.js"></script>
 </body>
 </html>

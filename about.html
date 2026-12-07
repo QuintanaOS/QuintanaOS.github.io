@@ -5,20 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About | Quintana Operational Solutions</title>
   <meta name="description" content="Meet Nicholas Quintana, founder of Quintana Operational Solutions — a New Orleans-based custom software and AI automation company built on hands-on industry experience.">
+  <link rel="canonical" href="https://quintanaos.com/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://quintanaos.com/about.html">
+  <meta property="og:title" content="About | Quintana Operational Solutions">
+  <meta property="og:description" content="Meet Nicholas Quintana, founder of Quintana Operational Solutions — a New Orleans-based custom software and AI automation company built on hands-on industry experience.">
+  <meta property="og:image" content="https://quintanaos.com/assets/logo/qos-social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#002e5a">
+  <meta name="theme-color" content="#14213D">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&amp;family=IBM+Plex+Mono:wght@500;600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/pages.css">
+  <link rel="preload" href="assets/fonts/manrope-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script>(function (d) { d.classList.add("js"); window.qosFallback = setTimeout(function () { d.classList.remove("js"); }, 4000); })(document.documentElement);</script>
+  <script src="js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 
   <!-- Structured data: Organization + Person (founder). Add "sameAs" URLs
        to the Organization object below once social profiles exist. -->
@@ -31,7 +34,7 @@
         "@id": "https://www.quintanaos.com/#organization",
         "name": "Quintana Operational Solutions LLC",
         "url": "https://www.quintanaos.com/",
-        "logo": "https://www.quintanaos.com/assets/logo/quintana-logo-navy.png",
+        "logo": "https://www.quintanaos.com/assets/logo/qos-lockup-light-bg.svg",
         "description": "Custom software development and IT consulting for industrial and operational businesses.",
         "address": {
           "@type": "PostalAddress",
@@ -64,109 +67,143 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="container">
+    <div class="progress" aria-hidden="true"></div>
+    <div class="wrap header-inner">
       <a class="brand" href="index.html" aria-label="Quintana Operational Solutions — home">
-        <img class="brand__logo" src="assets/logo/quintana-logo-navy.png" alt="Quintana Operational Solutions" width="591" height="160">
+        <img src="assets/logo/qos-lockup-dark-bg-animated.svg" alt="Quintana Operational Solutions" width="230" height="52">
       </a>
 
-      <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
-        <span></span><span></span><span></span>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span>
       </button>
 
       <nav class="nav" id="primary-nav" aria-label="Primary">
-        <ul class="nav__links">
+        <ul>
           <li><a href="index.html#services">Services</a></li>
           <li><a href="index.html#why-us">Why Us</a></li>
           <li><a href="index.html#approach">Approach</a></li>
-          <li><a href="about.html" class="is-active" aria-current="page">About</a></li>
+          <li><a href="about.html" aria-current="page">About</a></li>
           <li><a href="index.html#contact">Contact</a></li>
         </ul>
-        <div class="nav__cta">
-          <a class="btn btn--primary btn--sm" href="index.html#contact">Start a project</a>
+        <div>
+          <a class="btn btn--leaf btn--sm" href="index.html#contact">Start a project</a>
         </div>
       </nav>
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
 
-    <!-- ============ PAGE HEADER ============ -->
-    <section class="page-header">
-      <div class="container">
-        <p class="eyebrow">About Us</p>
-        <h1>The person behind Quintana Operational Solutions</h1>
-        <p>A closer look at the experience and philosophy driving the company forward</p>
+    <section class="page-hero on-dark" id="intro" data-label="intro-label">
+      <canvas class="field" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <p class="eyebrow rise-in" id="intro-label">About Us</p>
+        <h1 class="split"><span class="w" style="--i:0">The</span> <span class="w" style="--i:1">person</span> <span class="w" style="--i:2">behind</span> <span class="w" style="--i:3">Quintana</span> <span class="w" style="--i:4">Operational</span> <span class="w" style="--i:5">Solutions</span></h1>
+        <p class="page-hero__lead rise-in" style="--delay:.4s">A closer look at the experience and philosophy driving the company forward</p>
       </div>
     </section>
 
-    <!-- ============ FOUNDER BIO ============ -->
-    <section class="section">
-      <div class="container">
-        <div class="founder-section">
-          <div class="founder-section__sticky">
-            <div class="founder-portrait">
-              <img src="assets/photos/nicholas-quintana.jpg" alt="Nicholas Quintana, Founder of Quintana Operational Solutions">
-            </div>
-            <div class="founder-meta">
-              <div><strong>Nicholas Quintana</strong></div>
-              <div>Founder</div>
-              <div>Uptown New Orleans, LA</div>
+    <section class="section section--paper section--under sheet" id="story" data-label="story-label">
+      <div class="wrap founder">
+        <div class="founder-side">
+          <div class="portrait-frame">
+            <div class="portrait">
+              <picture>
+                <source type="image/webp" srcset="assets/photos/nicholas-quintana-480.webp 480w, assets/photos/nicholas-quintana-840.webp 840w" sizes="(max-width: 480px) 88vw, 420px">
+                <img src="assets/photos/nicholas-quintana.jpg" alt="Nicholas Quintana, Founder of Quintana Operational Solutions" width="420" height="525" decoding="async">
+              </picture>
             </div>
           </div>
+          <div class="founder-meta">
+            <div><strong>Nicholas Quintana</strong></div>
+            <div>Founder</div>
+            <div>Uptown New Orleans, LA</div>
+          </div>
+        </div>
 
-          <div class="founder-bio">
-            <p class="eyebrow">Founder</p>
-            <h2>Good tools should save you time — not take more of it</h2>
-            <p>
-              I see AI as a real,
-              practical tool that could make almost any workflow faster and more efficient.
-              In 2026, I started Quintana Operational Solutions LLC to build that efficiency for
-              other businesses.
-            </p>
-            <p>
-              My background is in the rotating equipment industry, where I've worked since 2023
-              — starting on the shop floor and working through the mechanic shop before moving
-              into the engineering department, where I handled drawings, analysis, and design.
-              From there I moved into the operational improvement side of the business, and
-              eventually into applying AI directly to industry operations — the work that led
-              me to start Quintana Operational Solutions LLC.
-            </p>
-            <p>
-              That progression — shop floor to engineering to running a company — shapes how I
-              work with clients today. I treat every project with the seriousness it deserves:
-              clear scope, real communication, and a finished product built to the same standard
-              I'd want if it were my own operation on the line. Quintana Operational Solutions LLC
-              exists to bring that level of accountability to every engagement.
-            </p>
-          </div>
+        <div class="bio">
+          <p class="eyebrow" id="story-label">Founder</p>
+          <h2>Good tools should save you time — not take more of it</h2>
+          <p>
+            I see AI as a real,
+            practical tool that could make almost any workflow faster and more efficient.
+            In 2026, I started Quintana Operational Solutions LLC to build that efficiency for
+            other businesses.
+          </p>
+          <p>
+            My background is in the rotating equipment industry, where I've worked since 2023
+            — starting on the shop floor and working through the mechanic shop before moving
+            into the engineering department, where I handled drawings, analysis, and design.
+            From there I moved into the operational improvement side of the business, and
+            eventually into applying AI directly to industry operations — the work that led
+            me to start Quintana Operational Solutions LLC.
+          </p>
+          <p>
+            That progression — shop floor to engineering to running a company — shapes how I
+            work with clients today. I treat every project with the seriousness it deserves:
+            clear scope, real communication, and a finished product built to the same standard
+            I'd want if it were my own operation on the line. Quintana Operational Solutions LLC
+            exists to bring that level of accountability to every engagement.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- ============ VALUES / PHILOSOPHY ============ -->
-    <section class="section section--alt">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">How We Think</p>
+    <section class="section section--ink sheet on-dark principles" id="values" data-label="values-label">
+      <div class="wrap">
+        <div class="head" data-reveal>
+          <p class="eyebrow" id="values-label">How We Think</p>
           <h2>Software should fit your operation — not the other way around.</h2>
         </div>
 
-        <div class="values-grid">
-          <div class="value-item">
-            <h3>We don't sell generic software.</h3>
-            <p>Most software is built for the masses because that's what scales. But no two companies run the same way, and that gap is exactly where off-the-shelf tools fall short.</p>
+        <div class="principles__grid">
+          <div class="statement" data-reveal>
+            <svg width="88" height="88" class="glyph glyph--fit" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <g class="same"><rect x="14" y="14" width="16" height="16" rx="3"/><rect x="40" y="14" width="16" height="16" rx="3"/><rect x="66" y="14" width="16" height="16" rx="3"/><rect x="14" y="40" width="16" height="16" rx="3"/></g>
+              <g class="same"><rect x="66" y="40" width="16" height="16" rx="3"/><rect x="14" y="66" width="16" height="16" rx="3"/><rect x="40" y="66" width="16" height="16" rx="3"/><rect x="66" y="66" width="16" height="16" rx="3"/></g>
+              <rect class="odd" x="40" y="40" width="16" height="16" rx="3"/>
+            </svg>
+            <div>
+              <h3>We don't sell generic software.</h3>
+              <p>Most software is built for the masses because that's what scales. But no two companies run the same way, and that gap is exactly where off-the-shelf tools fall short.</p>
+            </div>
           </div>
-          <div class="value-item">
-            <h3>We bridge the gaps, not rebuild everything.</h3>
-            <p>We work in partnership with the tools you already run, connecting them into one seamless, unified workflow instead of asking you to rip and replace what already works.</p>
+
+          <div class="statement" data-reveal style="--d:.12s">
+            <svg width="88" height="88" class="glyph glyph--bridge" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <rect x="6" y="34" width="24" height="28" rx="5"/>
+              <rect x="66" y="34" width="24" height="28" rx="5"/>
+              <path d="M6 18h24M66 78h24"/>
+              <path stroke-dasharray="2 8" opacity=".55" d="M35 48h26"/>
+              <path class="accent span" stroke-width="5" d="M30 48h36"/>
+            </svg>
+            <div>
+              <h3>We bridge the gaps, not rebuild everything.</h3>
+              <p>We work in partnership with the tools you already run, connecting them into one seamless, unified workflow instead of asking you to rip and replace what already works.</p>
+            </div>
           </div>
-          <div class="value-item">
-            <h3>Efficiency isn't optional.</h3>
-            <p>If a task can be done faster without cutting corners, we build the tool that does it. AI is one of the ways we get there — not the whole point.</p>
+
+          <div class="statement" data-reveal>
+            <svg width="88" height="88" class="glyph glyph--speed" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="trail" d="M14 30h30M8 48h34M14 66h30"/>
+              <path class="accent go" stroke-width="5" d="M54 28l24 20-24 20"/>
+            </svg>
+            <div>
+              <h3>Efficiency isn't optional.</h3>
+              <p>If a task can be done faster without cutting corners, we build the tool that does it. AI is one of the ways we get there — not the whole point.</p>
+            </div>
           </div>
-          <div class="value-item">
-            <h3>We build to satisfy your needs, not ours.</h3>
-            <p>We're not here to sell another generalized operational tool. We start by understanding what you actually need, then build to satisfy that — effectively, and on your terms.</p>
+
+          <div class="statement" data-reveal style="--d:.12s">
+            <svg width="88" height="88" class="glyph glyph--aim" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <circle class="r1" cx="48" cy="48" r="38"/>
+              <circle class="r2" cx="48" cy="48" r="23"/>
+              <circle class="accent dot" cx="48" cy="48" r="9" fill="currentColor" stroke="none"/>
+            </svg>
+            <div>
+              <h3>We build to satisfy your needs, not ours.</h3>
+              <p>We're not here to sell another generalized operational tool. We start by understanding what you actually need, then build to satisfy that — effectively, and on your terms.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -174,18 +211,18 @@
 
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
+  <footer class="site-footer on-dark">
+    <div class="wrap">
       <div class="footer-top">
         <div>
-          <a class="footer-brand" href="index.html" aria-label="Quintana Operational Solutions — home">
-            <img class="footer-brand__logo" src="assets/logo/quintana-logo-white.png" alt="Quintana Operational Solutions" width="591" height="160">
+          <a class="brand" href="index.html" aria-label="Quintana Operational Solutions — home">
+            <img src="assets/logo/qos-lockup-dark-bg.svg" alt="Quintana Operational Solutions" width="292" height="66" loading="lazy">
           </a>
         </div>
 
         <div class="footer-links">
           <div>
-            <h4>Site</h4>
+            <h2>Site</h2>
             <ul>
               <li><a href="index.html#services">Services</a></li>
               <li><a href="index.html#why-us">Why Us</a></li>
@@ -195,7 +232,7 @@
             </ul>
           </div>
           <div>
-            <h4>Connect</h4>
+            <h2>Connect</h2>
             <ul>
               <li><a href="mailto:info@quintanaos.com">Email</a></li>
             </ul>
@@ -204,11 +241,9 @@
       </div>
 
       <div class="footer-bottom">
-        <span>Quintana Operational Solutions - est. 2026</span>
+        <p>Quintana Operational Solutions - est. 2026</p>
       </div>
     </div>
   </footer>
-
-  <script src="js/main.js"></script>
 </body>
 </html>
