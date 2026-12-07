@@ -11,7 +11,8 @@
     1. the ordered text stream, and
     2. a sorted word-and-count list (so moved text is distinguishable from
        changed text).
-  The only differences allowed are the two typo fixes below.
+  The only differences allowed are the two typo fixes and the authorised
+  additions below, each on its own page and exactly that many times.
 
   Open Graph and Twitter tags are not part of the stream. Instead, each value
   must be a verbatim copy of the title or description, a URL, or a card-type
@@ -25,6 +26,11 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const BASELINE = path.join(__dirname, "baseline");
 const ALLOWED = [["effectivley", "effectively"], ["Experince", "Experience"]];
+// Authorised new text: page -> { word: how many times it was added }.
+const ADDED = {
+  "index.html": { "LinkedIn": 1, "Support": 1, "support@quintanaos.com": 1 },
+  "about.html": { "LinkedIn": 1 },
+};
 
 // Removing these tags leaves no gap; every other tag separates words.
 const INLINE = new Set(["a", "abbr", "b", "cite", "code", "em", "i", "mark", "q",
@@ -141,28 +147,35 @@ for (const page of pages) {
   console.log("1. Ordered text stream: baseline " + base.length + " words, page " + words.length);
   const hunks = diff(base, words);
   if (!hunks.length) console.log("  identical");
+  const budget = { ...ADDED[page] };
   for (const h of hunks) {
-    const ok = h.removed.length === h.added.length &&
-      h.removed.every((w, k) => isAllowed(w, h.added[k]));
     const line = 'word ' + (h.at + 1) + ': "' + h.removed.join(" ") + '" -> "' + h.added.join(" ") + '"';
-    if (ok) console.log("  allowed typo fix, " + line);
+    const typo = h.removed.length === h.added.length &&
+      h.removed.every((w, k) => isAllowed(w, h.added[k]));
+    const addition = !h.removed.length && h.added.every((w) => budget[w]-- > 0);
+    if (typo) console.log("  allowed typo fix, " + line);
+    else if (addition) console.log("  allowed addition, " + line);
     else fail(line);
   }
 
+  // What the page should contain: the baseline, typos fixed, plus the additions.
   const a = counts(base);
   const b = counts(words);
-  const changed = [...new Set([...a.keys(), ...b.keys()])]
-    .filter((w) => (a.get(w) || 0) !== (b.get(w) || 0))
+  const expected = counts(base.map((w) => {
+    const fix = ALLOWED.find(([from]) => stripPunct(w) === from);
+    return fix ? w.replace(fix[0], fix[1]) : w;
+  }));
+  for (const [w, n] of Object.entries(ADDED[page] || {})) expected.set(w, (expected.get(w) || 0) + n);
+
+  const changed = [...new Set([...a.keys(), ...b.keys(), ...expected.keys()])]
+    .filter((w) => (a.get(w) || 0) !== (b.get(w) || 0) || (expected.get(w) || 0) !== (b.get(w) || 0))
     .sort();
   console.log("2. Sorted word-and-count list: baseline " + a.size + " distinct, page " + b.size + " distinct");
   if (!changed.length) console.log("  identical");
   for (const w of changed) {
-    const ok = ALLOWED.some(([from, to]) =>
-      (stripPunct(w) === from && !b.get(w) && a.get(w) === b.get(w.replace(from, to))) ||
-      (stripPunct(w) === to && !a.get(w) && b.get(w) === a.get(w.replace(to, from))));
     const line = JSON.stringify(w) + ": baseline " + (a.get(w) || 0) + ", page " + (b.get(w) || 0);
-    if (ok) console.log("  allowed typo fix, " + line);
-    else fail(line);
+    if ((expected.get(w) || 0) === (b.get(w) || 0)) console.log("  allowed, " + line);
+    else fail(line + ", expected " + (expected.get(w) || 0));
   }
 
   for (const [key, value] of now.social) {

@@ -712,7 +712,9 @@ main:focus { outline: none; }
 .contact h2 { font-size: clamp(2.4rem, 1.3rem + 5vw, 5.25rem); letter-spacing: -0.032em; margin-bottom: 1.25rem; }
 .contact .head p:last-child { font-size: var(--lead); color: var(--mist); }
 .reach-label { display: block; margin-bottom: 0.75rem; color: var(--mist-dim); font-size: 0.95rem; font-weight: 500; }
-.magnet { display: inline-block; max-width: 100%; padding: 12px; margin: -12px; }
+.reach { display: flex; flex-wrap: wrap; gap: 2rem clamp(1.5rem, 2.5vw, 2.5rem); }
+.reach > div { max-width: 100%; }
+.magnet { display: inline-block; max-width: calc(100% + 24px); padding: 12px; margin: -12px; }
 .mailto {
   position: relative;
   isolation: isolate;
@@ -725,7 +727,7 @@ main:focus { outline: none; }
   border: 2px solid var(--leaf);
   border-radius: 999px;
   color: var(--leaf);
-  font: 800 clamp(1.15rem, 0.25rem + 4.4vw, 3.4rem) / 1.2 var(--font-head);
+  font: 800 clamp(1.15rem, 0.2rem + 2.7vw, 2.5rem) / 1.2 var(--font-head);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
