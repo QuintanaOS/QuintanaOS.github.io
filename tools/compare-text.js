@@ -11,8 +11,10 @@
     1. the ordered text stream, and
     2. a sorted word-and-count list (so moved text is distinguishable from
        changed text).
-  The only differences allowed are the two typo fixes and the authorised
-  additions below, each on its own page and exactly that many times.
+  The only differences allowed are the two typo fixes and the authorised footer
+  change below. The page must equal the baseline with exactly those edits
+  applied: nothing more, nothing missing. The #contact section must not
+  mention support at all.
 
   Open Graph and Twitter tags are not part of the stream. Instead, each value
   must be a verbatim copy of the title or description, a URL, or a card-type
@@ -26,11 +28,9 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const BASELINE = path.join(__dirname, "baseline");
 const ALLOWED = [["effectivley", "effectively"], ["Experince", "Experience"]];
-// Authorised new text: page -> { word: how many times it was added }.
-const ADDED = {
-  "index.html": { "LinkedIn": 1, "Support": 1, "support@quintanaos.com": 1 },
-  "about.html": { "LinkedIn": 1 },
-};
+// Authorised footer change, once per page, shown with the heading that anchors it:
+// the lone "Email" link becomes two links, followed by "LinkedIn".
+const FOOTER = { from: "Connect Email", to: "Connect Info Email Support Email LinkedIn" };
 
 // Removing these tags leaves no gap; every other tag separates words.
 const INLINE = new Set(["a", "abbr", "b", "cite", "code", "em", "i", "mark", "q",
@@ -121,10 +121,23 @@ function diff(a, b) {
 }
 
 const counts = (words) => words.reduce((map, w) => map.set(w, (map.get(w) || 0) + 1), new Map());
-// Same word with surrounding punctuation untouched, only the typo corrected.
-const isAllowed = (from, to) =>
-  ALLOWED.some(([x, y]) => stripPunct(from) === x && from.replace(x, y) === to);
 const stripPunct = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+
+// The baseline with the authorised edits applied, plus a note of each one.
+function authorised(base) {
+  const notes = [];
+  const words = base.map((w, i) => {
+    const fix = ALLOWED.find(([from]) => stripPunct(w) === from);
+    if (!fix) return w;
+    const out = w.replace(fix[0], fix[1]);
+    notes.push('typo fix, word ' + (i + 1) + ': "' + w + '" -> "' + out + '"');
+    return out;
+  });
+  const parts = (" " + words.join(" ") + " ").split(" " + FOOTER.from + " ");
+  if (parts.length !== 2) return { words, notes, error: 'baseline should contain "' + FOOTER.from + '" exactly once' };
+  notes.push('footer: "' + FOOTER.from + '" -> "' + FOOTER.to + '"');
+  return { words: parts.join(" " + FOOTER.to + " ").trim().split(" "), notes };
+}
 
 let failed = false;
 const fail = (msg) => { failed = true; console.log("  FAIL " + msg); };
@@ -144,29 +157,20 @@ for (const page of pages) {
   const now = read(fs.readFileSync(path.join(ROOT, page), "utf8"));
   const words = now.text.split(" ");
 
+  const want = authorised(base);
+  if (want.error) fail(want.error);
+
   console.log("1. Ordered text stream: baseline " + base.length + " words, page " + words.length);
-  const hunks = diff(base, words);
-  if (!hunks.length) console.log("  identical");
-  const budget = { ...ADDED[page] };
+  want.notes.forEach((n) => console.log("  authorised " + n));
+  const hunks = diff(want.words, words);
+  if (!hunks.length) console.log("  page matches the baseline plus those edits exactly");
   for (const h of hunks) {
-    const line = 'word ' + (h.at + 1) + ': "' + h.removed.join(" ") + '" -> "' + h.added.join(" ") + '"';
-    const typo = h.removed.length === h.added.length &&
-      h.removed.every((w, k) => isAllowed(w, h.added[k]));
-    const addition = !h.removed.length && h.added.every((w) => budget[w]-- > 0);
-    if (typo) console.log("  allowed typo fix, " + line);
-    else if (addition) console.log("  allowed addition, " + line);
-    else fail(line);
+    fail('word ' + (h.at + 1) + ': expected "' + h.removed.join(" ") + '", page has "' + h.added.join(" ") + '"');
   }
 
-  // What the page should contain: the baseline, typos fixed, plus the additions.
   const a = counts(base);
   const b = counts(words);
-  const expected = counts(base.map((w) => {
-    const fix = ALLOWED.find(([from]) => stripPunct(w) === from);
-    return fix ? w.replace(fix[0], fix[1]) : w;
-  }));
-  for (const [w, n] of Object.entries(ADDED[page] || {})) expected.set(w, (expected.get(w) || 0) + n);
-
+  const expected = counts(want.words);
   const changed = [...new Set([...a.keys(), ...b.keys(), ...expected.keys()])]
     .filter((w) => (a.get(w) || 0) !== (b.get(w) || 0) || (expected.get(w) || 0) !== (b.get(w) || 0))
     .sort();
@@ -176,6 +180,15 @@ for (const page of pages) {
     const line = JSON.stringify(w) + ": baseline " + (a.get(w) || 0) + ", page " + (b.get(w) || 0);
     if ((expected.get(w) || 0) === (b.get(w) || 0)) console.log("  allowed, " + line);
     else fail(line + ", expected " + (expected.get(w) || 0));
+  }
+
+  // Text, attributes and link targets of the Contact section.
+  const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+  const contact = html.match(/<section\b[^>]*\bid="contact"[\s\S]*?<\/section>/i);
+  if (page === "index.html" && !contact) fail("#contact section not found");
+  if (contact) {
+    if (/support/i.test(decode(contact[0]))) fail('"support" appears in the #contact section');
+    else console.log("  #contact section: no mention of support");
   }
 
   for (const [key, value] of now.social) {
