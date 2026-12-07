@@ -169,7 +169,7 @@
       var r = el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) return;
       var offset = clamp((r.top + r.height / 2 - vh / 2) / vh, -0.5, 0.5);
-      el.style.setProperty("--shift", (offset * -36).toFixed(1) + "px");
+      el.style.setProperty("--shift", (offset * -20).toFixed(1) + "px");
     });
 
     if (bio) {

@@ -692,7 +692,8 @@ main:focus { outline: none; }
 .portrait.is-covered::after { transform: scaleY(1); }
 .portrait.is-uncovered::after { transform: scaleY(0); transition: transform 1.1s var(--ease) 0.1s; }
 @media (prefers-reduced-motion: no-preference) {
-  .js .portrait img { transform: translate3d(0, var(--shift, 0px), 0) scale(1.1); }
+  /* Zoom anchored high, so parallax travel never crops the top of the head. */
+  .js .portrait img { transform: translate3d(0, var(--shift, 0px), 0) scale(1.1); transform-origin: 50% 30%; }
 }
 
 .teaser { display: grid; gap: 3.5rem; align-items: center; }
