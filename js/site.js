@@ -23,7 +23,7 @@
   var setMenu = function (open, returnFocus) {
     root.classList.toggle("menu-open", open);
     toggle.setAttribute("aria-expanded", String(open));
-    $$("main, .site-footer, .skip-link, .dots").forEach(function (el) { el.inert = open; });
+    $$("main, .site-footer, .skip-link").forEach(function (el) { el.inert = open; });
     if (open) {
       var first = $("a", nav);
       if (first) first.focus({ preventScroll: true });
@@ -54,31 +54,16 @@
     narrow.addEventListener("change", function () { if (menuIsOpen()) setMenu(false, false); });
   }
 
-  /* ---------- Section indicator (named by each section's existing label) ---------- */
-  var sections = $$("[data-label]");
-  var dotLinks = [];
-  if (sections.length > 1) {
-    var dots = document.createElement("div");
-    dots.className = "dots";
-    sections.forEach(function (section) {
-      var a = document.createElement("a");
-      a.href = "#" + section.id;
-      a.setAttribute("aria-labelledby", section.getAttribute("data-label"));
-      dots.appendChild(a);
-      dotLinks.push(a);
-    });
-    document.body.appendChild(dots);
-  }
+  /* ---------- Active header link ---------- */
   var navLinks = $$('.nav a[href^="#"]:not(.btn)');
+  var sections = navLinks.length ? $$("main > section") : [];
   var currentId = null;
   var setCurrent = function (id) {
     if (id === currentId) return;
     currentId = id;
-    [dotLinks, navLinks].forEach(function (list) {
-      list.forEach(function (a) {
-        if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
-      });
+    navLinks.forEach(function (a) {
+      if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
     });
   };
 
@@ -129,7 +114,7 @@
     header.classList.toggle("is-condensed", y > 24);
 
     if (sections.length) {
-      var id = sections[0].id;
+      var id = "";
       sections.forEach(function (s) {
         if (s.getBoundingClientRect().top <= vh * 0.45) id = s.id;
       });

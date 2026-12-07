@@ -104,7 +104,6 @@ main:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 .on-dark :focus-visible,
 .site-header :focus-visible,
-.dots :focus-visible,
 .card :focus-visible { outline-color: var(--leaf); }
 
 .skip-link {
@@ -798,35 +797,6 @@ main:focus { outline: none; }
 .footer-links a:hover, .footer-links a:focus-visible { color: var(--paper); transform: translateX(5px); }
 .footer-bottom { margin-top: 3.5rem; padding-top: 1.75rem; border-top: 1px solid var(--rule-dark); color: var(--mist-dim); font-size: 0.9rem; }
 
-/* ---------- Section indicator ---------- */
-.dots { display: none; }
-@media (min-width: 1100px) {
-  .dots {
-    position: fixed;
-    top: 50%;
-    right: 8px;
-    z-index: 40;
-    display: flex;
-    flex-direction: column;
-    padding-block: 4px;
-    border-radius: 999px;
-    background: rgba(12, 21, 41, 0.86);
-    border: 1px solid var(--rule-dark);
-    transform: translateY(-50%);
-  }
-  .dots a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; }
-  .dots a::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 8px;
-    background: var(--mist-dim);
-    transition: transform 0.35s var(--ease), background-color 0.35s;
-  }
-  .dots a:hover::before, .dots a:focus-visible::before { background: var(--paper); transform: scale(1.5); }
-  .dots a[aria-current]::before { background: var(--leaf); transform: scale(1, 2.6); }
-}
-
 /* ---------- Scroll reveals (classes are added by JavaScript) ---------- */
 .reveal { opacity: 0; transform: translateY(30px); }
 .reveal.is-in { opacity: 1; transform: none; transition: opacity 0.8s var(--ease) var(--d, 0s), transform 0.8s var(--ease) var(--d, 0s); }
@@ -847,5 +817,5 @@ main:focus { outline: none; }
 
 @media print {
   .reveal { opacity: 1; transform: none; }
-  .portrait::after, .field, .dots, .progress, .cue { display: none; }
+  .portrait::after, .field, .progress, .cue { display: none; }
 }
