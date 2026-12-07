@@ -706,7 +706,6 @@ main:focus { outline: none; }
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(55% 60% at 20% 85%, rgba(98, 190, 77, 0.2), transparent 70%),
     linear-gradient(170deg, var(--ink), var(--ink-deep));
 }
 .contact h2 { font-size: clamp(2.4rem, 1.3rem + 5vw, 5.25rem); letter-spacing: -0.032em; margin-bottom: 1.25rem; }
